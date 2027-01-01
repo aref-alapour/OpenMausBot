@@ -32,6 +32,7 @@ What stops it, and what to do:
 
 - The installed app: `%LOCALAPPDATA%\Programs\openmausbot\OpenMausBot.exe`. The Start Menu shortcut, the autostart entry
   and the `openmausbot://` handler point there.
+- Which commit an installed build came from: `%LOCALAPPDATA%\Programs\openmausbot\resources\personal-build.json`.
 - Backups made before each install: `../omb-backups/<date>-before-<version>/`.
 - The official installer would replace this build, since both have the same identity: if that happens, run
   `personal/update-and-build.sh` again.
