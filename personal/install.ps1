@@ -40,7 +40,8 @@ Start-Process -FilePath $Installer -ArgumentList '/S' -Wait
 $deadline = (Get-Date).AddMinutes(10)
 do {
   Start-Sleep -Seconds 3
-  $running = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'OpenMausBot-*setup*' -or $_.CommandLine -match 'OpenMausBot-[\d.]+-setup' }).Count
+  # The installer may carry on as a copy of itself under another folder, but it keeps its own name.
+  $running = @(Get-Process | Where-Object { $_.Name -like 'OpenMausBot-*setup*' }).Count
   $after = (Get-Item $exe -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
 } while ((Get-Date) -lt $deadline -and ($running -gt 0 -or -not $after))
 '  installed exe version: ' + $before + ' -> ' + $after
@@ -51,7 +52,7 @@ if (-not $after -or $running -gt 0) { 'STOP: the installer did not finish.'; exi
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 foreach ($pair in @(@((Join-Path $env:USERPROFILE '.openmausbot'), 'dot-openmausbot'), @((Join-Path $env:APPDATA 'openmausbot'), 'roaming-openmausbot'))) {
   if (Test-Path $pair[0]) {
-    & robocopy.exe $pair[0] (Join-Path $backup $pair[1]) /E /R:1 /W:1 /NFL /NDL /NP /NJH | Where-Object { $_ -match '^(Dirs|Files|Bytes) :' } | ForEach-Object { '  ' + $pair[1] + ': ' + (($_.Trim() -replace '\s+', ' ') -replace ' : ', ': ') }
+    & robocopy.exe $pair[0] (Join-Path $backup $pair[1]) /E /R:1 /W:1 /NFL /NDL /NP /NJH | Where-Object { $_.Trim() -match '^(Dirs|Files|Bytes) :' } | ForEach-Object { '  ' + $pair[1] + ': ' + (($_.Trim() -replace '\s+', ' ') -replace ' : ', ': ') }
   }
 }
 
