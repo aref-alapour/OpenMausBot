@@ -55,8 +55,8 @@ if [ "$lock" != "$(cat "$stamp" 2> /dev/null)" ]; then
 fi
 
 version=$(node -p "require('./package.json').version")
-echo "building $version: about half an hour"
-pnpm package:win
+echo "building $version from $(git rev-parse --short HEAD): about half an hour"
+OMB_PERSONAL_COMMIT=$(git rev-parse HEAD) pnpm package:win
 # The build rewrites this file's line endings only.
 git checkout -- electron/vendor/electron-updater.cjs 2> /dev/null || true
 installer="release/OpenMausBot-$version-setup.exe"
@@ -68,6 +68,8 @@ if [ "$install" = yes ]; then
   powershell -NoProfile -ExecutionPolicy Bypass -File personal/install.ps1 \
     -Installer "$(cygpath -w "$PWD/$installer")" -Version "$version" \
     -BackupRoot "$(cygpath -w "${OMB_BACKUP_ROOT:-$PWD/../omb-backups}")"
+  marker="$LOCALAPPDATA/Programs/openmausbot/resources/personal-build.json"
+  [ -f "$marker" ] && echo "installed: $(tr -d '\n' < "$marker")"
 fi
 
 git push -q origin personal/win-build-next 2> /dev/null \
