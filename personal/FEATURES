@@ -1,0 +1,9 @@
+# The branches this personal build carries, one per line. personal/update-and-build.sh merges upstream's main first,
+# then each of these, into personal/win-build-next.
+feat/chat-popout-window
+feat/sidebar-links
+feat/open-working-folder
+feat/sidebar-thread-sort
+feat/bot-starters
+feat/decider-reasoning
+feat/pair-email-first
