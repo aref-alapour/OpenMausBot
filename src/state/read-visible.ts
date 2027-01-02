@@ -1,5 +1,5 @@
 import { botShowsUnread } from "@/lib/bot-unread";
-import { popoutAddress } from "@/lib/chat-popout";
+import { ownChatWaitOver, popoutAddress, popoutChat } from "@/lib/chat-popout";
 import { shownChatIsUnread } from "@/lib/shown-chat-unread";
 import type { Action, AppState, BotAnnouncement, Group } from "./store";
 import { serverFetch } from "@/lib/relay-server";
@@ -55,12 +55,18 @@ function shownBotThread(state: AppState): string | undefined {
   return bot?.switchingTo ?? bot?.threadId;
 }
 
+/** The conversation selecting its bot opens when `threadId` is what comes on screen: that one, except in a chat's own
+ * window still waiting for the chat on its address, which puts none else of a bot on screen. */
+export function openedBySelect(threadId: string | undefined, own: { thread: string; bot: string | null } | null = popoutChat()): string | undefined {
+  return own === null || threadId === undefined || ownChatWaitOver() || own.thread === threadId ? threadId : undefined;
+}
+
 /** The conversation an action puts on screen or writes in, which the person chose; never one merely shown beside it. */
 function openedBotThread(action: Action, state: AppState): string | undefined {
   if ((action.type === "switchTask" || action.type === "send") && action.threadId) return action.threadId;
   const botId = action.type === "select" ? action.id : action.type === "openDataResult" || action.type === "send" ? action.botId : undefined;
   const bot = botId === undefined ? undefined : state.bots.find((candidate) => candidate.id === botId);
-  return bot?.switchingTo ?? bot?.threadId;
+  return openedBySelect(bot?.switchingTo ?? bot?.threadId);
 }
 
 /** "Mark as unread" on the open conversation holds while the person stays on it. It ends when they open a conversation,
