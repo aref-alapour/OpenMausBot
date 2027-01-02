@@ -2,6 +2,9 @@
 # then each of these, into personal/win-build-next.
 feat/chat-popout-window
 feat/sidebar-links
+feat/place-own-window
+feat/place-files
+feat/keys-in-step
 feat/open-working-folder
 feat/sidebar-thread-sort
 feat/bot-starters
