@@ -166,6 +166,7 @@ export interface SidebarHandoffLink {
   sourceBotId: string;
   targetBotId: string;
   threadId: string;
+  sourceThreadId?: string;
   groupId?: string;
   brief: string;
 }
